@@ -27,8 +27,12 @@ at [`evidence/rremote-600-scp-schemas.xml`](evidence/rremote-600-scp-schemas.xml
 
 Confidence is **[HIGH]** for anything read directly out of the embedded schemas —
 they are the app's own machine-readable contract, not inference. Wire framing is
-**[OPEN]**: no capture was taken, so how a `SET` is serialised on the socket is
-not established here.
+**[OPEN]** as far as this analysis goes: no capture was taken, so how a `SET` is
+serialised on the socket is not established here.
+
+> **Since then (2026-12-10):** the port and the framing are known from two other
+> places, neither of them a Rio on this bench. See
+> ["The port and the framing, from elsewhere"](#the-port-and-the-framing-from-elsewhere).
 
 ## The protocol
 
@@ -231,14 +235,91 @@ MBC adapter as the console-emulation route it always was. This does not waste th
 MBC work — it stays the only evidence of what a console actually puts on the wire,
 which is what any future device-emulation work needs.
 
+## The port and the framing, from elsewhere
+
+*Added 2026-12-10.* The two things this analysis could not recover are answered
+by two sources outside it. Neither is R Remote on the wire, and neither is a Rio
+or Tio on this bench, so read the tags.
+
+**1. This project's own DM3 adapter — [HIGH], for a DM3.** A month after this
+document was written, `Dm3ScpAdapter`
+([`crates/preamp-adapter-yamaha/src/dm3_scp.rs`](../crates/preamp-adapter-yamaha/src/dm3_scp.rs))
+was validated end to end on a real DM3: **TCP 49280**, one command per line,
+`\n`-terminated ASCII, replies likewise.
+
+```
+get IO:Current/InCh/HAGain 8 0          ->  OK get IO:Current/InCh/HAGain 8 0 23
+set IO:Current/InCh/HAGain 8 0 12       ->  OK set IO:Current/InCh/HAGain 8 0 12 "+12"
+                                            NOTIFY set IO:Current/InCh/48VOn 8 0 1 "ON"
+devinfo productname                     ->  OK devinfo productname "DM3"
+```
+
+`<x>` is the 0-based channel, `<y>` is 0, errors come back as
+`ERROR <command> <Reason>`, and `devstatus runmode` every 20 s holds the session.
+Those are the command names this document lists (`GET`, `SET`, `DEVINFO`,
+`DEVSTATUS`, `SCPMODE`), and `HAGain` / `48VOn` are the parameter names in the
+Rio schema above. What that bench did not show is that an R-series box speaks
+the same thing.
+
+**2. Bitfocus's `companion-module-yamaha-rcp` — [MED], read, not run.**
+<https://github.com/bitfocus/companion-module-yamaha-rcp> (Andrew Broughton, MIT;
+read at commit `383ece49fb`, v4.0.1). It is an open-source client for the same
+protocol, and it lists **RIO 3224/1608 D1 and D2, TIO 1608 and RSio64** as
+supported devices alongside the consoles. From its source:
+
+- One port for every model: `const RCP_PORT = 49280`. Its Bonjour query is for
+  service type `ypa-scp`, TCP, so Yamaha's own name for it is SCP.
+- One framing for every model: it sends `${command}\n` and splits what comes back
+  on `0x0A`, accepting lines that start `OK`, `OKM` or `NOTIFY`. Commands are
+  formatted `set|get <address> <x> <y> [value]`.
+- It sends `scpmode keepalive <ms>` on connect and then `devstatus runmode` on a
+  timer, the same pair the DM3 adapter uses.
+- Its parameter lists for the stageboxes are `prminfo` replies, i.e. what a
+  device says about itself:
+
+  | | Rio (32 in) | Tio1608 (16 in) |
+  |---|---|---|
+  | `IO:Current/InCh/HAGain` | −6 … 66, step 1, "dB" | −6 … 66, step 1, "dB" |
+  | `IO:Current/InCh/48VOn` | 0 … 1 | 0 … 1 |
+  | `IO:Current/InCh/HPFOn` | 0 … 1 | 0 … 1 |
+  | `IO:Current/InCh/HPFFreq` | 200 … 6000, step 10 | 200 … 6000, step 10, "Hz" |
+  | `IO:Current/Dev/MuteOn` | 0 … 1 | 0 … 1 |
+
+  The module carries "selected" commands only, so a parameter missing from this
+  table (`GainCompOn`, `CompGain`) is not evidence that the device lacks it.
+
+Nobody here has run the module, and nothing in this project has opened a socket
+to a Rio or a Tio. What can be said is that an independent, published client
+treats the R-series and the Tio exactly as it treats the DM3, on the port and
+with the framing this project has proven on a DM3, and that its `HAGain` range
+is the one in R Remote's schema.
+
+**What it changes.**
+
+- The addresses are the ones `Dm3ScpAdapter` already sends. An R-series/Tio SCP
+  adapter is likely to be that adapter with a different gain range (−6 … 66
+  against the DM3's 0 … 64) and channel count, not a new protocol.
+- It points the `HAGain` discrepancy noted above towards whole dB on this
+  path: the module's range is −6 … 66 in steps of 1, and the DM3 answered `23`
+  for 23 dB. Centi-dB stays an MBC matter.
+- It opens a new discrepancy. `HPFFreq` here is a **table index, 4 … 63**; the
+  module's `prminfo` says **200 … 6000 in steps of 10**, which reads like tenths
+  of a hertz (20.0 … 600.0 Hz). Either the backup schema and the live parameter
+  use different units, or one of the two is being misread. Not resolved.
+- It was pointed out by Niels Ott, who has a Tio1608. Driving that Tio from the
+  Companion module is the cheapest real test of all of this, and has been asked
+  for.
+
 ## Open questions
 
-- **The TCP port.** Not recoverable from strings; it is an integer constant. Byte
-  searching was inconclusive (a 16-bit pattern is noise at this binary size).
-  Settle it by running R Remote against anything and watching, or by
-  disassembling around `VComTcpClientSocket::connect`.
-- **Wire framing of `SET`/`GET`.** The command names and the parameter model are
-  solid; the serialisation is not established.
+- **The TCP port.** Not recoverable from R Remote's strings. **49280** on a DM3
+  (proven) and in the Companion module for Rio, Tio and RSio (read); see above.
+  Still unconfirmed on an R-series box by this project.
+- **Wire framing of `SET`/`GET`.** Newline-terminated ASCII lines on a DM3
+  (proven) and in the Companion module for every model; see above. Whether
+  R Remote itself frames them the same way has still not been watched.
+- **`HPFFreq` units**: table index 4 … 63 (R Remote's backup schema) or
+  200 … 6000 (the Companion module's `prminfo`).
 - **What the constant `3` at entry offset `+0` selects.** Identical across Rio,
   RSio and RMio, so it is not a device id. Most plausibly a command or scope
   selector, but it is not pinned.
