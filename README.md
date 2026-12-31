@@ -79,7 +79,7 @@ flowchart LR
 
 ## Download
 
-**[v0.6.0](https://github.com/stoatworks-labs/Dante-BabelBox/releases/tag/v0.6.0)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v0.6.1](https://github.com/stoatworks-labs/Dante-BabelBox/releases/tag/v0.6.1)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
@@ -96,7 +96,7 @@ flowchart LR
 | Build | Download | Size |
 | --- | --- | --- |
 | x64 · .zip archive | [`dante-babelbox-windows-x86_64.zip`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-windows-x86_64.zip) | 4.3 MB |
-| ARM64 · .zip archive | [`dante-babelbox-windows-aarch64.zip`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-windows-aarch64.zip) | 4.0 MB |
+| ARM64 · .zip archive | [`dante-babelbox-windows-aarch64.zip`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-windows-aarch64.zip) | 4.1 MB |
 
 </details>
 
@@ -105,11 +105,11 @@ flowchart LR
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .deb package (Debian/Ubuntu) | [`dante-babelbox_0.6.0_amd64.deb`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.0/dante-babelbox_0.6.0_amd64.deb) | 5.5 MB |
-| ARM64 · .deb package (Debian/Ubuntu) | [`dante-babelbox_0.6.0_arm64.deb`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.0/dante-babelbox_0.6.0_arm64.deb) | 5.5 MB |
-| x64 · .rpm package (Fedora/RHEL) | [`dante-babelbox-0.6.0-1.x86_64.rpm`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.0/dante-babelbox-0.6.0-1.x86_64.rpm) | 5.6 MB |
-| ARM64 · .rpm package (Fedora/RHEL) | [`dante-babelbox-0.6.0-1.aarch64.rpm`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.0/dante-babelbox-0.6.0-1.aarch64.rpm) | 5.6 MB |
-| x64 · .tar.gz archive | [`dante-babelbox-linux-x86_64.tar.gz`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-linux-x86_64.tar.gz) | 5.3 MB |
+| x64 · .deb package (Debian/Ubuntu) | [`dante-babelbox_0.6.1_amd64.deb`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.1/dante-babelbox_0.6.1_amd64.deb) | 5.5 MB |
+| ARM64 · .deb package (Debian/Ubuntu) | [`dante-babelbox_0.6.1_arm64.deb`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.1/dante-babelbox_0.6.1_arm64.deb) | 5.5 MB |
+| x64 · .rpm package (Fedora/RHEL) | [`dante-babelbox-0.6.1-1.x86_64.rpm`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.1/dante-babelbox-0.6.1-1.x86_64.rpm) | 5.7 MB |
+| ARM64 · .rpm package (Fedora/RHEL) | [`dante-babelbox-0.6.1-1.aarch64.rpm`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/download/v0.6.1/dante-babelbox-0.6.1-1.aarch64.rpm) | 5.7 MB |
+| x64 · .tar.gz archive | [`dante-babelbox-linux-x86_64.tar.gz`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-linux-x86_64.tar.gz) | 5.4 MB |
 | ARM64 · .tar.gz archive | [`dante-babelbox-linux-aarch64.tar.gz`](https://github.com/stoatworks-labs/Dante-BabelBox/releases/latest/download/dante-babelbox-linux-aarch64.tar.gz) | 5.3 MB |
 
 </details>
